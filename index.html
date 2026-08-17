@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FootJersey Store</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f5f5f5;color:#111}
+header{background:#111;color:#fff;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.logo{font-size:25px;font-weight:800}.logo span{color:#00d26a}
+.cart-button,.btn-add,.checkout,.hero-button{border:0;border-radius:9px;font-weight:700;cursor:pointer}
+.cart-button,.hero-button,.checkout{background:#00d26a;color:#111}
+.cart-button{padding:13px 18px;font-size:15px}
+.hero{padding:65px 20px;text-align:center;background:linear-gradient(#0009,#0009),#666;color:white}
+.hero h1{font-size:clamp(40px,9vw,70px);margin:0 0 14px}.hero p{font-size:19px;margin:0 0 25px}
+.hero-button{display:inline-block;padding:14px 24px;text-decoration:none}
+.controls{max-width:1200px;margin:30px auto 15px;padding:0 20px;display:flex;gap:12px}
+.search,.category,.size-select{background:white;border:1px solid #ddd;border-radius:9px;padding:13px;font-size:15px}
+.search{flex:1}.category{min-width:210px}
+.products-section{max-width:1200px;margin:25px auto 60px;padding:0 20px}
+.section-title{font-size:30px;margin-bottom:22px}
+#product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.product-card{background:#fff;border-radius:13px;overflow:hidden;box-shadow:0 4px 15px #0001}
+.product-img{width:100%;height:285px;object-fit:contain;background:#eee;display:block}
+.product-info{padding:17px}.product-info h3{margin:0 0 8px;font-size:18px}
+.product-price{font-size:22px;font-weight:800;margin-bottom:6px}.stock{font-size:13px;color:#555;margin-bottom:12px}
+.size-label{font-size:13px;font-weight:700;display:block;margin-bottom:6px}
+.size-select{width:100%;margin-bottom:11px}.btn-add{width:100%;padding:13px;background:#111;color:#fff}
+.btn-add:hover{background:#00d26a;color:#111}
+.overlay{position:fixed;inset:0;background:#0008;display:none;z-index:20}.overlay.show{display:block}
+.cart-drawer{position:fixed;right:-430px;top:0;width:min(430px,100%);height:100vh;background:#fff;z-index:21;transition:right .3s;display:flex;flex-direction:column}
+.cart-drawer.open{right:0}.cart-header{padding:20px;border-bottom:1px solid #ddd;display:flex;justify-content:space-between}
+.close-cart{border:0;background:none;font-size:28px;cursor:pointer}#cart-items{flex:1;overflow:auto;padding:20px}
+.cart-item{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid #eee}.cart-item img{width:65px;height:75px;object-fit:contain;background:#eee;border-radius:7px}
+.cart-item-info{flex:1;font-size:14px}.cart-item-info h4{margin:0 0 6px}.cart-item-info p{margin:4px 0;color:#555}
+.remove-btn{border:0;background:none;color:#d00;cursor:pointer}.cart-footer{padding:20px;border-top:1px solid #ddd}
+.total{display:flex;justify-content:space-between;font-size:21px;font-weight:800;margin-bottom:15px}.checkout{width:100%;padding:14px;font-size:16px}
+.empty{padding:45px 10px;text-align:center;color:#777}footer{background:#111;color:#fff;text-align:center;padding:28px}footer p{color:#aaa}
+@media(max-width:600px){header{padding:14px 16px}.logo{font-size:20px}.cart-button{padding:11px 13px}.controls{flex-direction:column}.product-img{height:260px}}
+</style>
+</head>
+<body>
+<header><div class="logo">Foot<span>Jersey</span> Store</div>
+<button class="cart-button" onclick="toggleCart(true)">🛒 Panier (<span id="cart-count">0</span>)</button></header>
+
+<section class="hero"><h1>FOOTJERSEY</h1><p>Maillots disponibles • RD$ 2,000 chacun • Tailles limitées</p><a class="hero-button" href="#boutique">Voir les maillots</a></section>
+
+<section class="controls">
+<input id="search" class="search" placeholder="🔎 Rechercher un maillot..." oninput="filterProducts()">
+<select id="category" class="category" onchange="filterProducts()"><option value="all">Toutes les catégories</option><option value="club">Clubs</option></select>
+</section>
+
+<section class="products-section" id="boutique"><h2 class="section-title">Nos maillots</h2>
+<div id="product-grid">
+
+<article class="product-card" data-name="real madrid home 2026">
+  <img class="product-img" src="data:image/jpeg;base64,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" alt="Real Madrid Home 2026">
+  <div class="product-info">
+    <h3>Real Madrid Home 2026</h3>
+    <div class="product-price">RD$ 2,000</div>
+    <div class="stock">📦 7 disponibles</div>
+    <label class="size-label" for="size-real">Taille disponible</label>
+    <select class="size-select" id="size-real"><option value="S">S (1 disponible)</option><option value="M">M (2 disponibles)</option><option value="L">L (3 disponibles)</option><option value="XL">XL (1 disponible)</option></select>
+    <button class="btn-add" onclick="addToCart('real')">Ajouter au panier</button>
+  </div>
+</article>
+<article class="product-card" data-name="fc barcelona home 2026">
+  <img class="product-img" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAB8AH4DASIAAhEBAxEB/8QAHAABAAMAAwEBAAAAAAAAAAAAAAQFCAECAwcG/8QANhAAAQMCAwYFAwEIAwAAAAAAAAECAwQFBhEhCBITFEFxMVFhgZEHFjJSIjM1QkRyotGywfD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AyoAAAAAF/SM5O0N6SVK7y/29P/epRRMWWRkaeLlRqe5+huLkSdIm/jE1GogEQAAAABPtthu95jqJLZaq6uZTN353U1O+RIm+blai7qaLqpAPv+y/9VrRhaSowleEjpGXGp49PWuXJvFVrW8N69EXdTJfDNV8y32gNn/LmcX4QpNNZa+3RN91ljRPlWp3TqgGaQAAJ9ysN3s0dPJc7VX0LKlu/A6pp3xpK3zarkTeTVNUND7P+z/ny2L8X0mmktBbpW+6SyIvyjV7r0QqNp/6rWjFMlPhKzJHVst1Tx6itaubeKjXN4bF6om8ua+GaJ5AZoAAAAATLQ3fuVOi9Hb3xr/0WNQ7fnkVf1KQLJ/E4ezv+Kk2X94/+5QOgAAAAAaW2f8AaAy5bCGL6vTSKguMrvZIpFX4Ry9l6KZpAGltoDZ/y5nF+EKTTWWvt0TfdZY0T5Vqd06oNn/Z/wA+Wxfi+k00loLdK33SWRF+UavdeiH0vZ++8vsCm+7/AA05Di58xwMtOJn/AI565ePQbQP3l9gVP2h4a8/ws+Y4GWvDy/yy1y8OoHzTaA2gM+ZwhhCr01ir7jE72WKNU+FcnZOqmaQAKcAAAABKtb9y4QL5uy+dCymTdmenqUsb1je16eLVRULyqydIkjfxeiOQDxAAAAADS2z/ALP+fLYvxfSaaS0Fulb7pLIi/KNXuvRCo2X/AKU2jFMlRi28LHVst1TwKeicmbeKjWu4j06om8mSeGaL5FvtAbQGfM4QwhV6axV9xid7LFGqfCuTsnVQG0BtAZ8zhDCFXprFX3GJ3ssUap8K5OydVGz/ALQGXLYQxfV6aRUFxld7JFIq/COXsvRTNIA0ttAbP+XM4vwhSaay19uib7rLGifKtTunVDNJpbZ/2gMuWwhi+r00ioLjK72SKRV+EcvZeilRtP8A0ptGFpKfFtmWOkZcangVFE1Mm8VWudxGJ0Rd1c08M1TzAzQAAAAAFvSS8eiRP5oly9ioJFDUcvMir+DtHAWAOz27q+nQ6gAABPtt/u9mjqI7Zda+hZUt3J201Q+NJW+TkaqbyaropAAAAAAT7lfrveY6eO53WvrmUzdyBtTUPkSJvk1HKu6miaIQABTgAAAAAAAsKKp32pC9f2k/FfP0JBUIqouaeJYUtUkuTHrk/ovmB7g5VFTxOAAAAAAAAAKcAAAAAAAAAATaa4bqIydFc39SeKE5rElbvxOR6eniUh2ZI+J28xytXzRQLdUVFyVMjgjRXeVqZSxslT10UksuNDJ+ccsa+mqAAeiT21fGqc3uxf8ARys1rT+revZi/wCgPI5RFdoiKvY7OuVsi/CKaZfXRDyfiGZulPBDC3tvKBUgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//2Q==" alt="FC Barcelona Home 2026">
+  <div class="product-info">
+    <h3>FC Barcelona Home 2026</h3>
+    <div class="product-price">RD$ 2,000</div>
+    <div class="stock">📦 6 disponibles</div>
+    <label class="size-label" for="size-barca">Taille disponible</label>
+    <select class="size-select" id="size-barca"><option value="S">S (1 disponible)</option><option value="M">M (2 disponibles)</option><option value="L">L (2 disponibles)</option><option value="XL">XL (1 disponible)</option></select>
+    <button class="btn-add" onclick="addToCart('barca')">Ajouter au panier</button>
+  </div>
+</article>
+<article class="product-card" data-name="inter miami home 2026">
+  <img class="product-img" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAB7AH4DASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAAAAEIAv/EABkQAQADAQEAAAAAAAAAAAAAAAAYZqXjEf/EABQBAQAAAAAAAAAAAAAAAAAAAAD/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwDTYAAAAAJ4joByL4eAgviAAAAvgOvEUBA8AAAAAAAAAAAAAUABPFAQU8BA8AAAAAAAAAUAAAAAAADxPFATwUBBQEPFAZnmfRdbiTPoutxZnAaYmfRdbiTPoutxZnAaYmfRdbiTPoutxZnAaYmfRdbiTPoutxZnAaYmfRdbiTPoutxZnAaYmfRdbiTPoutxZnAaYmfRdbiTPoutxZnAaYmfRdbiTPoutxZnAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/Z" alt="Inter Miami Home 2026">
+  <div class="product-info">
+    <h3>Inter Miami Home 2026</h3>
+    <div class="product-price">RD$ 2,000</div>
+    <div class="stock">📦 4 disponibles</div>
+    <label class="size-label" for="size-miami">Taille disponible</label>
+    <select class="size-select" id="size-miami"><option value="M">M (2 disponibles)</option><option value="L">L (2 disponibles)</option></select>
+    <button class="btn-add" onclick="addToCart('miami')">Ajouter au panier</button>
+  </div>
+</article>
+<article class="product-card" data-name="al nassr home 2026">
+  <img class="product-img" src="data:image/jpeg;base64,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" alt="Al Nassr Home 2026">
+  <div class="product-info">
+    <h3>Al Nassr Home 2026</h3>
+    <div class="product-price">RD$ 2,000</div>
+    <div class="stock">📦 4 disponibles</div>
+    <label class="size-label" for="size-nassr">Taille disponible</label>
+    <select class="size-select" id="size-nassr"><option value="M">M (2 disponibles)</option><option value="L">L (2 disponibles)</option></select>
+    <button class="btn-add" onclick="addToCart('nassr')">Ajouter au panier</button>
+  </div>
+</article>
+<article class="product-card" data-name="sunderland home 2026">
+  <img class="product-img" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAB7AH4DASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAAEG/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/EABQBAQAAAAAAAAAAAAAAAAAAAAD/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwDLgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgP//Z" alt="Sunderland Home 2026">
+  <div class="product-info">
+    <h3>Sunderland Home 2026</h3>
+    <div class="product-price">RD$ 2,000</div>
+    <div class="stock">📦 3 disponibles</div>
+    <label class="size-label" for="size-sunderland">Taille disponible</label>
+    <select class="size-select" id="size-sunderland"><option value="M">M (1 disponible)</option><option value="L">L (2 disponibles)</option></select>
+    <button class="btn-add" onclick="addToCart('sunderland')">Ajouter au panier</button>
+  </div>
+</article>
+</div></section>
+
+<footer><h3>FootJersey Store</h3><p>Maillots de football • Qualité • Style • Passion</p><p>© 2026 FootJersey Store</p></footer>
+
+<div class="overlay" id="overlay" onclick="toggleCart(false)"></div>
+<div class="cart-drawer" id="cart-drawer">
+<div class="cart-header"><h2>Votre panier</h2><button class="close-cart" onclick="toggleCart(false)">×</button></div>
+<div id="cart-items"></div>
+<div class="cart-footer"><div class="total"><span>Total</span><span id="cart-total">RD$ 0</span></div>
+<button class="checkout" onclick="checkout()">Commander sur WhatsApp</button></div></div>
+
+<script>
+const products={
+real:{name:"Real Madrid Home 2026",price:2000,img:'data:image/jpeg;base64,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',sizes:{S:1,M:2,L:3,XL:1}},
+barca:{name:"FC Barcelona Home 2026",price:2000,img:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAB8AH4DASIAAhEBAxEB/8QAHAABAAMAAwEBAAAAAAAAAAAAAAQFCAECAwcG/8QANhAAAQMCAwYFAwEIAwAAAAAAAAECAwQFBhEhCBITFEFxMVFhgZEHFjJSIjM1QkRyotGywfD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AyoAAAAAF/SM5O0N6SVK7y/29P/epRRMWWRkaeLlRqe5+huLkSdIm/jE1GogEQAAAABPtthu95jqJLZaq6uZTN353U1O+RIm+blai7qaLqpAPv+y/9VrRhaSowleEjpGXGp49PWuXJvFVrW8N69EXdTJfDNV8y32gNn/LmcX4QpNNZa+3RN91ljRPlWp3TqgGaQAAJ9ysN3s0dPJc7VX0LKlu/A6pp3xpK3zarkTeTVNUND7P+z/ny2L8X0mmktBbpW+6SyIvyjV7r0QqNp/6rWjFMlPhKzJHVst1Tx6itaubeKjXN4bF6om8ua+GaJ5AZoAAAAATLQ3fuVOi9Hb3xr/0WNQ7fnkVf1KQLJ/E4ezv+Kk2X94/+5QOgAAAAAaW2f8AaAy5bCGL6vTSKguMrvZIpFX4Ry9l6KZpAGltoDZ/y5nF+EKTTWWvt0TfdZY0T5Vqd06oNn/Z/wA+Wxfi+k00loLdK33SWRF+UavdeiH0vZ++8vsCm+7/AA05Di58xwMtOJn/AI565ePQbQP3l9gVP2h4a8/ws+Y4GWvDy/yy1y8OoHzTaA2gM+ZwhhCr01ir7jE72WKNU+FcnZOqmaQAKcAAAABKtb9y4QL5uy+dCymTdmenqUsb1je16eLVRULyqydIkjfxeiOQDxAAAAADS2z/ALP+fLYvxfSaaS0Fulb7pLIi/KNXuvRCo2X/AKU2jFMlRi28LHVst1TwKeicmbeKjWu4j06om8mSeGaL5FvtAbQGfM4QwhV6axV9xid7LFGqfCuTsnVQG0BtAZ8zhDCFXprFX3GJ3ssUap8K5OydVGz/ALQGXLYQxfV6aRUFxld7JFIq/COXsvRTNIA0ttAbP+XM4vwhSaay19uib7rLGifKtTunVDNJpbZ/2gMuWwhi+r00ioLjK72SKRV+EcvZeilRtP8A0ptGFpKfFtmWOkZcangVFE1Mm8VWudxGJ0Rd1c08M1TzAzQAAAAAFvSS8eiRP5oly9ioJFDUcvMir+DtHAWAOz27q+nQ6gAABPtt/u9mjqI7Zda+hZUt3J201Q+NJW+TkaqbyaropAAAAAAT7lfrveY6eO53WvrmUzdyBtTUPkSJvk1HKu6miaIQABTgAAAAAAAsKKp32pC9f2k/FfP0JBUIqouaeJYUtUkuTHrk/ovmB7g5VFTxOAAAAAAAAAKcAAAAAAAAAATaa4bqIydFc39SeKE5rElbvxOR6eniUh2ZI+J28xytXzRQLdUVFyVMjgjRXeVqZSxslT10UksuNDJ+ccsa+mqAAeiT21fGqc3uxf8ARys1rT+revZi/wCgPI5RFdoiKvY7OuVsi/CKaZfXRDyfiGZulPBDC3tvKBUgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD//2Q==',sizes:{S:1,M:2,L:2,XL:1}},
+miami:{name:"Inter Miami Home 2026",price:2000,img:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAB7AH4DASIAAhEBAxEB/8QAFwABAQEBAAAAAAAAAAAAAAAAAAEIAv/EABkQAQADAQEAAAAAAAAAAAAAAAAYZqXjEf/EABQBAQAAAAAAAAAAAAAAAAAAAAD/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwDTYAAAAAJ4joByL4eAgviAAAAvgOvEUBA8AAAAAAAAAAAAAUABPFAQU8BA8AAAAAAAAAUAAAAAAADxPFATwUBBQEPFAZnmfRdbiTPoutxZnAaYmfRdbiTPoutxZnAaYmfRdbiTPoutxZnAaYmfRdbiTPoutxZnAaYmfRdbiTPoutxZnAaYmfRdbiTPoutxZnAaYmfRdbiTPoutxZnAaYmfRdbiTPoutxZnAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf/Z',sizes:{M:2,L:2}},
+nassr:{name:"Al Nassr Home 2026",price:2000,img:'data:image/jpeg;base64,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',sizes:{M:2,L:2}},
+sunderland:{name:"Sunderland Home 2026",price:2000,img:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAB7AH4DASIAAhEBAxEB/8QAFgABAQEAAAAAAAAAAAAAAAAAAAEG/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/EABQBAQAAAAAAAAAAAAAAAAAAAAD/xAAUEQEAAAAAAAAAAAAAAAAAAAAA/9oADAMBAAIRAxEAPwDLgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgP//Z',sizes:{M:1,L:2}}
+};
+let cart=[];
+
+function filterProducts(){
+ const q=document.getElementById("search").value.toLowerCase();
+ document.querySelectorAll(".product-card").forEach(c=>c.style.display=c.dataset.name.includes(q)?"":"none");
+}
+
+function addToCart(id){
+ const p=products[id], size=document.getElementById("size-"+id).value;
+ cart.push({...p,size,cartId:Date.now()+Math.random()});
+ updateCartUI(); toggleCart(true);
+}
+
+function updateCartUI(){
+ document.getElementById("cart-count").textContent=cart.length;
+ const box=document.getElementById("cart-items");
+ box.innerHTML=cart.length?cart.map(i=>`<div class="cart-item"><img src="${i.img}" alt="${i.name}"><div class="cart-item-info"><h4>${i.name}</h4><p>Taille : <b>${i.size}</b></p><p>RD$ ${i.price.toLocaleString("en-US")}</p><button class="remove-btn" onclick="removeFromCart('${i.cartId}')">Supprimer</button></div></div>`).join(""):`<div class="empty">🛒<br><br>Votre panier est vide.</div>`;
+ const total=cart.reduce((s,i)=>s+i.price,0);
+ document.getElementById("cart-total").textContent="RD$ "+total.toLocaleString("en-US");
+}
+
+function removeFromCart(id){cart=cart.filter(i=>i.cartId!=id);updateCartUI()}
+
+function toggleCart(open){document.getElementById("cart-drawer").classList.toggle("open",open);document.getElementById("overlay").classList.toggle("show",open)}
+
+function checkout(){
+ if(!cart.length){alert("Votre panier est vide.");return}
+ let msg="Bonjour, je voudrais commander :\n\n";
+ cart.forEach((i,n)=>msg+=`${n+1}. ${i.name}\nTaille : ${i.size}\nPrix : RD$ ${i.price.toLocaleString("en-US")}\n\n`);
+ const total=cart.reduce((s,i)=>s+i.price,0);
+ msg+=`Total : RD$ ${total.toLocaleString("en-US")}\n\nMerci !`;
+ window.open("https://wa.me/18095203407?text="+encodeURIComponent(msg),"_blank");
+}
+updateCartUI();
+</script>
+</body>
+</html>
